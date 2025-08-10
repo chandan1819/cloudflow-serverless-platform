@@ -1,0 +1,35 @@
+# AWS Microservices Platform - Terraform Variables Example
+# Copy this file to terraform.tfvars and customize the values
+
+# AWS Configuration
+aws_region = "us-east-1"
+
+# Project Configuration
+project_name = "aws-microservices-platform"
+environment  = "dev"
+
+# Network Configuration
+vpc_cidr             = "10.0.0.0/16"
+public_subnet_cidr   = "10.0.1.0/24"
+private_subnet_cidr  = "10.0.2.0/24"
+
+# EC2 Configuration
+instance_type = "t2.micro"
+ssh_key_name  = "your-key-pair-name"  # Optional: Replace with your AWS key pair name
+
+# Security Configuration
+allowed_cidr_blocks = ["0.0.0.0/0"]  # Restrict this to your IP for better security
+
+# Feature Flags
+enable_monitoring = true
+enable_versioning = true
+enable_ssl        = false
+
+# Lambda Configuration
+lambda_runtime = "python3.9"
+
+# DynamoDB Configuration
+dynamodb_billing_mode = "PAY_PER_REQUEST"
+
+# Optional Domain Configuration
+# domain_name = "your-domain.com"

@@ -1,0 +1,124 @@
+{
+  "widgets": [
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 0,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "metrics": [
+          [ "AWS/MicroservicesAPI", "ApiRequests", "Environment", "${environment}" ],
+          [ ".", "ApiErrors", ".", "." ],
+          [ ".", "ApiResponseTime", ".", "." ]
+        ],
+        "view": "timeSeries",
+        "stacked": false,
+        "region": "${aws_region}",
+        "title": "API Metrics",
+        "period": 300,
+        "stat": "Sum"
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 0,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "metrics": [
+          [ "AWS/MicroservicesAPI", "FileUploads", "Environment", "${environment}" ],
+          [ ".", "FileUploadSize", ".", "." ],
+          [ ".", "FileProcessingRequests", ".", "." ]
+        ],
+        "view": "timeSeries",
+        "stacked": false,
+        "region": "${aws_region}",
+        "title": "File Processing Metrics",
+        "period": 300,
+        "stat": "Sum"
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 6,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "metrics": [
+          [ "AWS/MicroservicesAPI", "DatabaseOperations", "Environment", "${environment}", "Operation", "CREATE" ],
+          [ "...", "READ" ],
+          [ "...", "UPDATE" ],
+          [ "...", "DELETE" ]
+        ],
+        "view": "timeSeries",
+        "stacked": false,
+        "region": "${aws_region}",
+        "title": "Database Operations",
+        "period": 300,
+        "stat": "Sum"
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 6,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "metrics": [
+          [ "AWS/MicroservicesAPI", "MemoryUsageHeapUsed", "Environment", "${environment}" ],
+          [ ".", "MemoryUsageRSS", ".", "." ],
+          [ ".", "CPUUsageUser", ".", "." ]
+        ],
+        "view": "timeSeries",
+        "stacked": false,
+        "region": "${aws_region}",
+        "title": "System Resources",
+        "period": 300,
+        "stat": "Average"
+      }
+    },
+    {
+      "type": "log",
+      "x": 0,
+      "y": 12,
+      "width": 24,
+      "height": 6,
+      "properties": {
+        "query": "SOURCE '/aws/ec2/microservices-api'\n| fields @timestamp, level, message, logType\n| filter level = \"error\"\n| sort @timestamp desc\n| limit 100",
+        "region": "${aws_region}",
+        "title": "Recent Errors",
+        "view": "table"
+      }
+    },
+    {
+      "type": "log",
+      "x": 0,
+      "y": 18,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "query": "SOURCE '/aws/ec2/microservices-api'\n| fields @timestamp, method, url, statusCode, responseTime\n| filter logType = \"api_request\"\n| filter statusCode >= 400\n| sort @timestamp desc\n| limit 50",
+        "region": "${aws_region}",
+        "title": "Failed API Requests",
+        "view": "table"
+      }
+    },
+    {
+      "type": "log",
+      "x": 12,
+      "y": 18,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "query": "SOURCE '/aws/ec2/microservices-api'\n| fields @timestamp, fileName, fileSize, contentType\n| filter logType = \"file_upload\"\n| sort @timestamp desc\n| limit 50",
+        "region": "${aws_region}",
+        "title": "Recent File Uploads",
+        "view": "table"
+      }
+    }
+  ]
+}

@@ -1,0 +1,663 @@
+openapi: 3.0.3
+info:
+  title: AWS Microservices Platform API
+  description: |
+    REST API for the AWS Microservices Platform demonstrating cloud-native architecture patterns.
+    This API provides file management, processing, and metadata operations using AWS services.
+  version: 1.0.0
+  contact:
+    name: AWS Microservices Platform
+    url: https://github.com/your-org/aws-microservices-platform
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: http://{ec2-public-ip}
+    description: EC2 REST API Server
+    variables:
+      ec2-public-ip:
+        default: localhost:3000
+        description: EC2 instance public IP address
+  - url: https://{api-gateway-id}.execute-api.{region}.amazonaws.com/{stage}
+    description: API Gateway Serverless Endpoints
+    variables:
+      api-gateway-id:
+        default: abcdef1234
+        description: API Gateway deployment ID
+      region:
+        default: us-east-1
+        description: AWS region
+      stage:
+        default: dev
+        description: API Gateway stage
+
+paths:
+  /health:
+    get:
+      summary: Health Check
+      description: Returns the health status of the API server
+      operationId: getHealth
+      tags:
+        - Health
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+              example:
+                status: "healthy"
+                timestamp: "2024-01-01T12:00:00Z"
+                version: "1.0.0"
+                uptime: 3600
+        '503':
+          description: Service is unhealthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/files:
+    get:
+      summary: List Files
+      description: Retrieve a list of all uploaded files with their metadata
+      operationId: listFiles
+      tags:
+        - Files
+      parameters:
+        - name: limit
+          in: query
+          description: Maximum number of files to return
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: offset
+          in: query
+          description: Number of files to skip for pagination
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: status
+          in: query
+          description: Filter files by processing status
+          required: false
+          schema:
+            type: string
+            enum: [pending, processing, completed, failed]
+      responses:
+        '200':
+          description: List of files retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FileListResponse'
+        '400':
+          description: Invalid query parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    post:
+      summary: Upload File
+      description: Upload a file to S3 and create metadata record
+      operationId: uploadFile
+      tags:
+        - Files
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: File to upload
+                description:
+                  type: string
+                  description: Optional file description
+                tags:
+                  type: array
+                  items:
+                    type: string
+                  description: Optional tags for the file
+              required:
+                - file
+      responses:
+        '201':
+          description: File uploaded successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FileUploadResponse'
+        '400':
+          description: Invalid file or request format
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '413':
+          description: File too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/metadata/{fileId}:
+    get:
+      summary: Get File Metadata
+      description: Retrieve metadata for a specific file
+      operationId: getFileMetadata
+      tags:
+        - Files
+      parameters:
+        - name: fileId
+          in: path
+          required: true
+          description: Unique identifier for the file
+          schema:
+            type: string
+            pattern: '^[a-zA-Z0-9-_]+$'
+      responses:
+        '200':
+          description: File metadata retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FileMetadataResponse'
+        '404':
+          description: File not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/process/{fileId}:
+    post:
+      summary: Trigger File Processing
+      description: Initiate processing of an uploaded file
+      operationId: processFile
+      tags:
+        - Processing
+      parameters:
+        - name: fileId
+          in: path
+          required: true
+          description: Unique identifier for the file to process
+          schema:
+            type: string
+            pattern: '^[a-zA-Z0-9-_]+$'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                processingType:
+                  type: string
+                  enum: [resize, extract, convert]
+                  description: Type of processing to perform
+                options:
+                  type: object
+                  description: Processing-specific options
+                  properties:
+                    width:
+                      type: integer
+                      minimum: 1
+                      maximum: 4096
+                      description: Target width for image resize
+                    height:
+                      type: integer
+                      minimum: 1
+                      maximum: 4096
+                      description: Target height for image resize
+                    format:
+                      type: string
+                      enum: [jpeg, png, webp]
+                      description: Target format for image conversion
+              required:
+                - processingType
+      responses:
+        '202':
+          description: Processing initiated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProcessingResponse'
+        '400':
+          description: Invalid processing request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: File not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # Lambda/API Gateway endpoints
+  /process:
+    post:
+      summary: Process File (Lambda)
+      description: Serverless file processing endpoint
+      operationId: processFileLambda
+      tags:
+        - Lambda
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                fileId:
+                  type: string
+                  description: File identifier
+                s3Key:
+                  type: string
+                  description: S3 object key
+                processingType:
+                  type: string
+                  enum: [resize, extract, convert]
+              required:
+                - fileId
+                - s3Key
+                - processingType
+      responses:
+        '200':
+          description: Processing completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LambdaProcessingResponse'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /notify:
+    post:
+      summary: Send Notification (Lambda)
+      description: Serverless notification endpoint
+      operationId: sendNotification
+      tags:
+        - Lambda
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                type:
+                  type: string
+                  enum: [email, webhook]
+                  description: Notification type
+                recipient:
+                  type: string
+                  description: Email address or webhook URL
+                message:
+                  type: string
+                  description: Notification message
+                subject:
+                  type: string
+                  description: Email subject (for email notifications)
+              required:
+                - type
+                - recipient
+                - message
+      responses:
+        '200':
+          description: Notification sent successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationResponse'
+        '400':
+          description: Invalid notification request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    HealthResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [healthy, unhealthy]
+          description: Service health status
+        timestamp:
+          type: string
+          format: date-time
+          description: Current server timestamp
+        version:
+          type: string
+          description: API version
+        uptime:
+          type: integer
+          description: Server uptime in seconds
+      required:
+        - status
+        - timestamp
+
+    FileMetadata:
+      type: object
+      properties:
+        fileId:
+          type: string
+          description: Unique file identifier
+        filename:
+          type: string
+          description: Original filename
+        contentType:
+          type: string
+          description: MIME type of the file
+        fileSize:
+          type: integer
+          description: File size in bytes
+        uploadTimestamp:
+          type: string
+          format: date-time
+          description: Upload timestamp
+        processingStatus:
+          type: string
+          enum: [pending, processing, completed, failed]
+          description: Current processing status
+        s3Key:
+          type: string
+          description: S3 object key
+        metadata:
+          type: object
+          description: Additional file metadata
+          properties:
+            dimensions:
+              type: object
+              properties:
+                width:
+                  type: integer
+                height:
+                  type: integer
+            duration:
+              type: number
+              description: Media duration in seconds
+            extractedText:
+              type: string
+              description: Extracted text content
+            tags:
+              type: array
+              items:
+                type: string
+        version:
+          type: integer
+          description: Metadata version number
+      required:
+        - fileId
+        - filename
+        - contentType
+        - fileSize
+        - uploadTimestamp
+        - processingStatus
+
+    FileListResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: object
+          properties:
+            files:
+              type: array
+              items:
+                $ref: '#/components/schemas/FileMetadata'
+            pagination:
+              type: object
+              properties:
+                total:
+                  type: integer
+                  description: Total number of files
+                limit:
+                  type: integer
+                  description: Number of files per page
+                offset:
+                  type: integer
+                  description: Current offset
+                hasMore:
+                  type: boolean
+                  description: Whether more files are available
+        timestamp:
+          type: string
+          format: date-time
+      required:
+        - success
+        - data
+        - timestamp
+
+    FileUploadResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: object
+          properties:
+            fileId:
+              type: string
+              description: Generated file identifier
+            filename:
+              type: string
+              description: Original filename
+            s3Key:
+              type: string
+              description: S3 object key
+            uploadUrl:
+              type: string
+              description: Presigned upload URL (if applicable)
+            expiresIn:
+              type: integer
+              description: URL expiration time in seconds
+        timestamp:
+          type: string
+          format: date-time
+      required:
+        - success
+        - data
+        - timestamp
+
+    FileMetadataResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          $ref: '#/components/schemas/FileMetadata'
+        timestamp:
+          type: string
+          format: date-time
+      required:
+        - success
+        - data
+        - timestamp
+
+    ProcessingResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: object
+          properties:
+            processingId:
+              type: string
+              description: Processing job identifier
+            fileId:
+              type: string
+              description: File identifier
+            status:
+              type: string
+              enum: [queued, processing]
+              description: Initial processing status
+            estimatedCompletion:
+              type: string
+              format: date-time
+              description: Estimated completion time
+        timestamp:
+          type: string
+          format: date-time
+      required:
+        - success
+        - data
+        - timestamp
+
+    LambdaProcessingResponse:
+      type: object
+      properties:
+        statusCode:
+          type: integer
+          example: 200
+        body:
+          type: object
+          properties:
+            success:
+              type: boolean
+            data:
+              type: object
+              properties:
+                fileId:
+                  type: string
+                processingResult:
+                  type: object
+                  description: Processing results
+                outputS3Key:
+                  type: string
+                  description: Processed file S3 key
+            timestamp:
+              type: string
+              format: date-time
+
+    NotificationResponse:
+      type: object
+      properties:
+        statusCode:
+          type: integer
+          example: 200
+        body:
+          type: object
+          properties:
+            success:
+              type: boolean
+            data:
+              type: object
+              properties:
+                notificationId:
+                  type: string
+                status:
+                  type: string
+                  enum: [sent, failed]
+            timestamp:
+              type: string
+              format: date-time
+
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+              description: Error code
+              example: "VALIDATION_ERROR"
+            message:
+              type: string
+              description: Human-readable error message
+              example: "Invalid file format"
+            details:
+              type: object
+              description: Additional error details
+        timestamp:
+          type: string
+          format: date-time
+      required:
+        - success
+        - error
+        - timestamp
+
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: API key for authentication
+    
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT token authentication
+
+security:
+  - ApiKeyAuth: []
+  - BearerAuth: []
+
+tags:
+  - name: Health
+    description: Health check endpoints
+  - name: Files
+    description: File management operations
+  - name: Processing
+    description: File processing operations
+  - name: Lambda
+    description: Serverless function endpoints
+
+externalDocs:
+  description: Find more info about the AWS Microservices Platform
+  url: https://github.com/your-org/aws-microservices-platform/blob/main/README.md

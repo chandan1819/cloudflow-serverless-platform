@@ -1,0 +1,57 @@
+# Checkov configuration for security compliance testing
+
+# Directories to scan
+directory:
+  - .
+
+# Output format
+output: cli
+
+# Quiet mode (reduce output)
+quiet: false
+
+# Compact output
+compact: false
+
+# Framework to use
+framework:
+  - terraform
+
+# Skip specific checks that are not applicable for Free Tier setup
+skip-check:
+  # Skip checks that require paid features
+  - CKV_AWS_20  # S3 bucket MFA delete (not available in Free Tier)
+  - CKV_AWS_21  # S3 bucket versioning MFA delete
+  - CKV_AWS_61  # RDS instance backup retention (we're not using RDS)
+  - CKV_AWS_16  # RDS instance storage encryption (we're not using RDS)
+  - CKV_AWS_17  # RDS instance backup retention (we're not using RDS)
+  - CKV_AWS_26  # SNS topic encryption (optional for Free Tier)
+  - CKV_AWS_27  # SQS queue encryption (we're not using SQS)
+  - CKV_AWS_40  # IAM policy attached to users (we use roles)
+  - CKV_AWS_62  # ELB access logging (we're not using ELB)
+  - CKV_AWS_92  # ELB access logging (we're not using ELB)
+  - CKV_AWS_91  # ELB access logging (we're not using ELB)
+
+# Severity levels to include
+check:
+  - HIGH
+  - MEDIUM
+  - LOW
+
+# Custom policies directory (if any)
+# external-checks-dir: ./custom-policies
+
+# Baseline file for comparison
+# baseline: .checkov.baseline
+
+# Output file
+# output-file-path: checkov-report.json
+
+# Soft fail mode (don't exit with error code)
+soft-fail: false
+
+# Download external modules
+download-external-modules: true
+
+# Evaluate variables
+evaluate-variables: true

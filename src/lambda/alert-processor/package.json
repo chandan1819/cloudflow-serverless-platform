@@ -1,0 +1,26 @@
+{
+  "name": "alert-processor",
+  "version": "1.0.0",
+  "description": "Lambda function for processing and routing alerts",
+  "main": "index.js",
+  "scripts": {
+    "test": "jest"
+  },
+  "dependencies": {
+    "aws-sdk": "^2.1490.0"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "aws",
+    "lambda",
+    "alerts",
+    "monitoring"
+  ],
+  "author": "AWS Microservices Platform",
+  "license": "MIT"
+}

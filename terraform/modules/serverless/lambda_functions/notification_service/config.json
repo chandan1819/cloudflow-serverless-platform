@@ -1,0 +1,29 @@
+{
+  "development": {
+    "timeout": 15,
+    "memory_size": 128,
+    "environment_variables": {
+      "LOG_LEVEL": "DEBUG",
+      "ENABLE_DETAILED_LOGGING": "true",
+      "NOTIFICATION_DELAY_MS": "0"
+    }
+  },
+  "staging": {
+    "timeout": 15,
+    "memory_size": 128,
+    "environment_variables": {
+      "LOG_LEVEL": "INFO",
+      "ENABLE_DETAILED_LOGGING": "false",
+      "NOTIFICATION_DELAY_MS": "1000"
+    }
+  },
+  "production": {
+    "timeout": 15,
+    "memory_size": 128,
+    "environment_variables": {
+      "LOG_LEVEL": "WARN",
+      "ENABLE_DETAILED_LOGGING": "false",
+      "NOTIFICATION_DELAY_MS": "2000"
+    }
+  }
+}

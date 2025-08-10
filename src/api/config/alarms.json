@@ -1,0 +1,239 @@
+{
+  "alarms": [
+    {
+      "AlarmName": "MicroservicesAPI-HighErrorRate-${environment}",
+      "AlarmDescription": "Alert when API error rate exceeds 5%",
+      "MetricName": "ApiErrors",
+      "Namespace": "AWS/MicroservicesAPI",
+      "Statistic": "Sum",
+      "Period": 300,
+      "EvaluationPeriods": 2,
+      "Threshold": 5,
+      "ComparisonOperator": "GreaterThanThreshold",
+      "Dimensions": [
+        {
+          "Name": "Environment",
+          "Value": "${environment}"
+        }
+      ],
+      "AlarmActions": [
+        "${sns_topic_arn}"
+      ],
+      "TreatMissingData": "notBreaching"
+    },
+    {
+      "AlarmName": "MicroservicesAPI-HighResponseTime-${environment}",
+      "AlarmDescription": "Alert when API response time exceeds 2 seconds",
+      "MetricName": "ApiResponseTime",
+      "Namespace": "AWS/MicroservicesAPI",
+      "Statistic": "Average",
+      "Period": 300,
+      "EvaluationPeriods": 2,
+      "Threshold": 2000,
+      "ComparisonOperator": "GreaterThanThreshold",
+      "Dimensions": [
+        {
+          "Name": "Environment",
+          "Value": "${environment}"
+        }
+      ],
+      "AlarmActions": [
+        "${sns_topic_arn}"
+      ],
+      "TreatMissingData": "notBreaching"
+    },
+    {
+      "AlarmName": "MicroservicesAPI-HighMemoryUsage-${environment}",
+      "AlarmDescription": "Alert when memory usage exceeds 80% of available memory",
+      "MetricName": "MemoryUsageRSS",
+      "Namespace": "AWS/MicroservicesAPI",
+      "Statistic": "Average",
+      "Period": 300,
+      "EvaluationPeriods": 3,
+      "Threshold": 838860800,
+      "ComparisonOperator": "GreaterThanThreshold",
+      "Dimensions": [
+        {
+          "Name": "Environment",
+          "Value": "${environment}"
+        }
+      ],
+      "AlarmActions": [
+        "${sns_topic_arn}"
+      ],
+      "TreatMissingData": "notBreaching"
+    },
+    {
+      "AlarmName": "MicroservicesAPI-DatabaseErrors-${environment}",
+      "AlarmDescription": "Alert when database operations fail",
+      "MetricName": "DatabaseOperations",
+      "Namespace": "AWS/MicroservicesAPI",
+      "Statistic": "Sum",
+      "Period": 300,
+      "EvaluationPeriods": 1,
+      "Threshold": 1,
+      "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+      "Dimensions": [
+        {
+          "Name": "Environment",
+          "Value": "${environment}"
+        },
+        {
+          "Name": "Success",
+          "Value": "false"
+        }
+      ],
+      "AlarmActions": [
+        "${sns_topic_arn}"
+      ],
+      "TreatMissingData": "notBreaching"
+    },
+    {
+      "AlarmName": "MicroservicesAPI-FreeTierUsage-${environment}",
+      "AlarmDescription": "Alert when approaching Free Tier limits",
+      "MetricName": "ApiRequests",
+      "Namespace": "AWS/MicroservicesAPI",
+      "Statistic": "Sum",
+      "Period": 86400,
+      "EvaluationPeriods": 1,
+      "Threshold": 900000,
+      "ComparisonOperator": "GreaterThanThreshold",
+      "Dimensions": [
+        {
+          "Name": "Environment",
+          "Value": "${environment}"
+        }
+      ],
+      "AlarmActions": [
+        "${sns_topic_arn}"
+      ],
+      "TreatMissingData": "notBreaching"
+    },
+    {
+      "AlarmName": "EC2-InstanceHours-${environment}",
+      "AlarmDescription": "Alert when EC2 instance hours approach Free Tier limit (750 hours/month)",
+      "MetricName": "CPUUtilization",
+      "Namespace": "AWS/EC2",
+      "Statistic": "SampleCount",
+      "Period": 3600,
+      "EvaluationPeriods": 1,
+      "Threshold": 600,
+      "ComparisonOperator": "GreaterThanThreshold",
+      "Dimensions": [
+        {
+          "Name": "InstanceType",
+          "Value": "t2.micro"
+        }
+      ],
+      "AlarmActions": [
+        "${sns_topic_arn}"
+      ],
+      "TreatMissingData": "notBreaching"
+    },
+    {
+      "AlarmName": "Lambda-InvocationCount-${environment}",
+      "AlarmDescription": "Alert when Lambda invocations approach Free Tier limit (1M/month)",
+      "MetricName": "Invocations",
+      "Namespace": "AWS/Lambda",
+      "Statistic": "Sum",
+      "Period": 86400,
+      "EvaluationPeriods": 1,
+      "Threshold": 800000,
+      "ComparisonOperator": "GreaterThanThreshold",
+      "Dimensions": [
+        {
+          "Name": "Environment",
+          "Value": "${environment}"
+        }
+      ],
+      "AlarmActions": [
+        "${sns_topic_arn}"
+      ],
+      "TreatMissingData": "notBreaching"
+    },
+    {
+      "AlarmName": "Lambda-Duration-${environment}",
+      "AlarmDescription": "Alert when Lambda compute time approaches Free Tier limit (400,000 GB-seconds/month)",
+      "MetricName": "Duration",
+      "Namespace": "AWS/Lambda",
+      "Statistic": "Sum",
+      "Period": 86400,
+      "EvaluationPeriods": 1,
+      "Threshold": 320000000,
+      "ComparisonOperator": "GreaterThanThreshold",
+      "Dimensions": [
+        {
+          "Name": "Environment",
+          "Value": "${environment}"
+        }
+      ],
+      "AlarmActions": [
+        "${sns_topic_arn}"
+      ],
+      "TreatMissingData": "notBreaching"
+    },
+    {
+      "AlarmName": "DynamoDB-ReadCapacity-${environment}",
+      "AlarmDescription": "Alert when DynamoDB read capacity approaches Free Tier limit",
+      "MetricName": "ConsumedReadCapacityUnits",
+      "Namespace": "AWS/DynamoDB",
+      "Statistic": "Sum",
+      "Period": 3600,
+      "EvaluationPeriods": 1,
+      "Threshold": 20,
+      "ComparisonOperator": "GreaterThanThreshold",
+      "Dimensions": [
+        {
+          "Name": "Environment",
+          "Value": "${environment}"
+        }
+      ],
+      "AlarmActions": [
+        "${sns_topic_arn}"
+      ],
+      "TreatMissingData": "notBreaching"
+    },
+    {
+      "AlarmName": "DynamoDB-WriteCapacity-${environment}",
+      "AlarmDescription": "Alert when DynamoDB write capacity approaches Free Tier limit",
+      "MetricName": "ConsumedWriteCapacityUnits",
+      "Namespace": "AWS/DynamoDB",
+      "Statistic": "Sum",
+      "Period": 3600,
+      "EvaluationPeriods": 1,
+      "Threshold": 20,
+      "ComparisonOperator": "GreaterThanThreshold",
+      "Dimensions": [
+        {
+          "Name": "Environment",
+          "Value": "${environment}"
+        }
+      ],
+      "AlarmActions": [
+        "${sns_topic_arn}"
+      ],
+      "TreatMissingData": "notBreaching"
+    },
+    {
+      "AlarmName": "S3-Requests-${environment}",
+      "AlarmDescription": "Alert when S3 requests approach Free Tier limit (20,000 GET, 2,000 PUT/month)",
+      "MetricName": "NumberOfObjects",
+      "Namespace": "AWS/S3",
+      "Statistic": "Average",
+      "Period": 86400,
+      "EvaluationPeriods": 1,
+      "Threshold": 18000,
+      "ComparisonOperator": "GreaterThanThreshold",
+      "Dimensions": [
+        {
+          "Name": "BucketName",
+          "Value": "${project_name}-${environment}-storage"
+        }
+      ],
+      "AlarmActions": [
+        "${sns_topic_arn}"
+      ],
+      "TreatMissingData": "notBreaching"
+    }
+  ]
+}

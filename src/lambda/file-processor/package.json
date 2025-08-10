@@ -1,0 +1,31 @@
+{
+  "name": "file-processor-lambda",
+  "version": "1.0.0",
+  "description": "Lambda function for processing uploaded files",
+  "main": "index.js",
+  "scripts": {
+    "test": "jest",
+    "build": "zip -r function.zip .",
+    "deploy": "aws lambda update-function-code --function-name file-processor --zip-file fileb://function.zip"
+  },
+  "dependencies": {
+    "aws-sdk": "^2.1490.0",
+    "sharp": "^0.32.6",
+    "uuid": "^9.0.1"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "aws-sdk-mock": "^5.8.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "aws",
+    "lambda",
+    "file-processing",
+    "image-resize"
+  ],
+  "author": "AWS Microservices Platform",
+  "license": "MIT"
+}
